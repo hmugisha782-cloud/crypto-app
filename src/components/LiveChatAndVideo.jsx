@@ -37,6 +37,11 @@ export default function LiveChatAndVideo({ activeTab }) {
   const [micOn, setMicOn] = useState(true);
   const [camOn, setCamOn] = useState(true);
   const [recAudio, setRecAudio] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => typeof window !== "undefined" && window.innerWidth < 768);
+  const [unread, setUnread] = useState({});
+  const lastCountRef = useRef(0);
+  useEffect(() => { const onR = () => setIsMobile(window.innerWidth < 768); window.addEventListener("resize", onR); return () => window.removeEventListener("resize", onR); }, []);
+  function pingMsg(sender, body) { try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.frequency.value = 740; o.connect(ctx.destination); o.start(); setTimeout(() => { o.stop(); ctx.close(); }, 110); } catch {} if (typeof Notification !== "undefined" && Notification.permission === "granted" && document.hidden) new Notification("KGT Messenger: " + sender, { body: String(body || "New message").slice(0, 70) }); }
   const vRef = useRef(null), remRef = useRef(null), callBoxRef = useRef(null), sRef = useRef(null), pcRef = useRef(null), endRef = useRef(null), fileRef = useRef(null), mrRef = useRef(null), iceBag = useRef([]);
   async function sync() {
     try {
