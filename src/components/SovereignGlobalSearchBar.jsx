@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-
+import LiveChatAndVideo from "./LiveChatAndVideo.jsx";
 
 const CORE_ENGINES = [
   { id: "chatvideo", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
@@ -14,9 +14,9 @@ const CORE_ENGINES = [
 ];
 
 export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSelectHub }) {
-  
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
+  const [messengerOpen, setMessengerOpen] = useState(false);
 
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -30,7 +30,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
         keys: `${h.title || ""} ${h.name || ""} ${h.category || ""} ${h.desc || ""}`.toLowerCase()
       })) : [])
     ];
-    if (!query) return CORE_ENGINES.slice(0, 6);
+    if (!query) return CORE_ENGINES.slice(0, 7);
     return all.filter(item =>
       item.title.toLowerCase().includes(query) ||
       item.cat.toLowerCase().includes(query) ||
@@ -41,14 +41,20 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
   function launch(item) {
     setOpen(false);
     setQ("");
+    if (item.id === "chatvideo") {
+      setMessengerOpen(true);
+      return;
+    }
+    setMessengerOpen(false);
     if (item.hubId && typeof onSelectHub === "function") onSelectHub(item.hubId);
     if (typeof onSelectTab === "function") onSelectTab(item.id);
     window.dispatchEvent(new CustomEvent("kgt:navigate", { detail: { tab: item.id, hubId: item.hubId } }));
-    setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 80);
+    const target = document.querySelector(`[data-tab="${item.id}"], #${item.id}, main`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
-    <div style={{ position: "relative", margin: "10px 0 14px", zIndex: 40 }}>
+    <div style={{ position: "relative", margin: "10px 0 14px", zIndex: 50 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 12, background: "#0f172a", border: "1px solid #334155", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }}>
         <span style={{ fontSize: 11, fontWeight: 900, padding: "3px 8px", borderRadius: 6, background: "#008069", color: "#fff" }}>SEARCH</span>
         <input
@@ -56,11 +62,13 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
           onFocus={() => setOpen(true)}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={e => { if (e.key === "Enter" && results) launch(results); if (e.key === "Escape") setOpen(false); }}
-          placeholder={"Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."}
+          placeholder="Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."
           style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5, fontWeight: 500 }}
         />
         {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
-        <button type="button" onClick={() => launch({ id: "chatvideo" })} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#00a884", color: "#0b141a", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>Open Messenger</button>
+        <button type="button" onClick={() => setMessengerOpen(v => !v)} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: messengerOpen ? "#ef4444" : "#00a884", color: messengerOpen ? "#fff" : "#0b141a", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>
+          {messengerOpen ? "Close Messenger" : "Open Messenger"}
+        </button>
       </div>
 
       {open && (
@@ -69,9 +77,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
             <span>{q.trim() ? `Showing ${results.length} instant matches` : "Quick Launch Shortcuts (Click any item to open immediately)"}</span>
             <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#cbd5e1", fontWeight: 800, cursor: "pointer" }}>Close</button>
           </div>
-          {results.length === 0 ? (
-            <div style={{ padding: 16, textAlign: "center", fontSize: 12.5, color: "#94a3b8" }}>No direct module found. Try searching: Messenger, Video, Wallet, Trade, Sports, Casino, or AI.</div>
-          ) : results.map((item, idx) => (
+          {results.map((item, idx) => (
             <div
               key={`${item.id}-${idx}`}
               onClick={() => launch(item)}
@@ -84,6 +90,12 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
               <span style={{ padding: "4px 10px", borderRadius: 999, background: "#00a884", color: "#0b141a", fontWeight: 900, fontSize: 11 }}>Open</span>
             </div>
           ))}
+        </div>
+      )}
+
+      {messengerOpen && (
+        <div style={{ marginTop: 12 }}>
+          <LiveChatAndVideo activeTab="chatvideo" />
         </div>
       )}
     </div>
