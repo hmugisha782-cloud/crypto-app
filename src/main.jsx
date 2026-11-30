@@ -39,3 +39,30 @@ ReactDOM.createRoot(document.getElementById("root")).render(
  <App />
  </SafeBoundary>
 );
+
+
+if (typeof window !== "undefined") {
+  const attachGlobalSend = () => {
+    document.querySelectorAll("input:not([type]),input[type=text],input[type=search],input[type=number],textarea").forEach(el => {
+      if (el.dataset.kgtSendDone || el.type === "hidden" || el.readOnly || el.disabled) return;
+      const p = el.parentElement;
+      if (!p) return;
+      const hasBtn = Array.from(p.querySelectorAll("button")).some(b => /send|ask|post|submit|save|pay|create/i.test(b.textContent || ""));
+      if (hasBtn) { el.dataset.kgtSendDone = "1"; return; }
+      el.dataset.kgtSendDone = "1";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Send";
+      btn.style.cssText = "margin-left:6px;padding:6px 12px;border-radius:8px;border:none;background:#00a884;color:#0b141a;font-weight:900;font-size:11.5px;cursor:pointer;flex-shrink:0;";
+      btn.onclick = () => {
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+        el.dispatchEvent(new KeyboardEvent("keypress", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+        el.dispatchEvent(new KeyboardEvent("keyup", { key: "Enter", code: "Enter", keyCode: 13, bubbles: true }));
+        const frm = el.closest("form");
+        if (frm && typeof frm.requestSubmit === "function") frm.requestSubmit();
+      };
+      el.insertAdjacentElement("afterend", btn);
+    });
+  };
+  setInterval(attachGlobalSend, 900);
+}
