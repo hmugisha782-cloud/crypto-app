@@ -1,6 +1,6 @@
 import express from "express";
 import { db } from "../config/database.js";
-const router=express.Router();
+const router = express.Router();
 db.exec("CREATE TABLE IF NOT EXISTS chat_presence(email TEXT PRIMARY KEY,name TEXT,last_seen INTEGER);CREATE TABLE IF NOT EXISTS friend_requests(id INTEGER PRIMARY KEY AUTOINCREMENT,from_email TEXT,from_name TEXT,to_email TEXT,to_name TEXT,status TEXT DEFAULT 'pending');");
 router.post("/presence",(req,res)=>{const em=String(req.body?.email||"").trim().toLowerCase(),nm=String(req.body?.name||"Member").trim();if(!em)return res.status(400).end();const now=Date.now();db.prepare("INSERT INTO chat_presence(email,name,last_seen)VALUES(?,?,?)ON CONFLICT(email)DO UPDATE SET name=excluded.name,last_seen=excluded.last_seen").run(em,nm,now);res.json({online:db.prepare("SELECT email,name,last_seen AS lastSeen FROM chat_presence WHERE last_seen>?").all(now-60000),friends:db.prepare("SELECT * FROM friend_requests WHERE from_email=? OR to_email=? ORDER BY id DESC").all(em,em)});});
 router.post("/friend-request",(req,res)=>{const{fromEmail,fromName,toEmail,toName}=req.body||{};const a=String(fromEmail||"").toLowerCase(),b=String(toEmail||"").toLowerCase();if(!a||!b||a===b)return res.status(400).end();const ex=db.prepare("SELECT * FROM friend_requests WHERE (from_email=? AND to_email=?) OR (from_email=? AND to_email=?)").get(a,b,b,a);if(!ex)db.prepare("INSERT INTO friend_requests(from_email,from_name,to_email,to_name,status)VALUES(?,?,?,?,'pending')").run(a,fromName,b,toName);res.json({ok:true});});
