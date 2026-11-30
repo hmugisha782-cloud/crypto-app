@@ -1,34 +1,11 @@
 import express from "express";
 import { db } from "../config/database.js";
-
-const router = express.Router();
-
-// Seed welcome message if empty
-const count = db.prepare("SELECT COUNT(*) AS c FROM community_messages").get().c;
-if (count === 0) {
-  db.prepare("INSERT INTO community_messages (room, sender_name, message) VALUES (?, ?, ?)")
-    .run("Global Lounge", "KGT Admin", "Welcome to Kigali Global Tracker Live Chat & Video Room! Connect with traders worldwide.");
-}
-
-router.get("/messages", (req, res) => {
-  const room = String(req.query.room || "Global Lounge").slice(0, 60);
-  const rows = db
-    .prepare("SELECT id, room, sender_name AS senderName, message, created_at AS createdAt FROM community_messages WHERE room = ? ORDER BY id DESC LIMIT 60")
-    .all(room)
-    .reverse();
-  res.json({ room, messages: rows });
-});
-
-router.post("/messages", (req, res) => {
-  const room = String(req.body?.room || "Global Lounge").trim().slice(0, 60);
-  const senderName = String(req.body?.senderName || "Trader").trim().slice(0, 40) || "Trader";
-  const message = String(req.body?.message || "").trim().slice(0, 600);
-  if (!message) return res.status(400).json({ error: "Message is required." });
-
-  const info = db
-    .prepare("INSERT INTO community_messages (room, sender_name, message) VALUES (?, ?, ?)")
-    .run(room, senderName, message);
-  res.status(201).json({ ok: true, id: info.lastInsertRowid });
-});
-
+const router=express.Router();
+db.exec("CREATE TABLE IF NOT EXISTS chat_presence(email TEXT PRIMARY KEY,name TEXT,last_seen INTEGER);CREATE TABLE IF NOT EXISTS friend_requests(id INTEGER PRIMARY KEY AUTOINCREMENT,from_email TEXT,from_name TEXT,to_email TEXT,to_name TEXT,status TEXT DEFAULT 'pending');");
+router.post("/presence",(req,res)=>{const em=String(req.body?.email||"").trim().toLowerCase(),nm=String(req.body?.name||"Member").trim();if(!em)return res.status(400).end();const now=Date.now();db.prepare("INSERT INTO chat_presence(email,name,last_seen)VALUES(?,?,?)ON CONFLICT(email)DO UPDATE SET name=excluded.name,last_seen=excluded.last_seen").run(em,nm,now);res.json({online:db.prepare("SELECT email,name,last_seen AS lastSeen FROM chat_presence WHERE last_seen>?").all(now-60000),friends:db.prepare("SELECT * FROM friend_requests WHERE from_email=? OR to_email=? ORDER BY id DESC").all(em,em)});});
+router.post("/friend-request",(req,res)=>{const{fromEmail,fromName,toEmail,toName}=req.body||{};const a=String(fromEmail||"").toLowerCase(),b=String(toEmail||"").toLowerCase();if(!a||!b||a===b)return res.status(400).end();const ex=db.prepare("SELECT * FROM friend_requests WHERE (from_email=? AND to_email=?) OR (from_email=? AND to_email=?)").get(a,b,b,a);if(!ex)db.prepare("INSERT INTO friend_requests(from_email,from_name,to_email,to_name,status)VALUES(?,?,?,?,'pending')").run(a,fromName,b,toName);res.json({ok:true});});
+router.post("/friend-respond",(req,res)=>{db.prepare("UPDATE friend_requests SET status=? WHERE id=?").run(req.body?.action==="accepted"?"accepted":"declined",Number(req.body?.id||0));res.json({ok:true});});
+router.get("/messages",(req,res)=>{const r=String(req.query.room||"Global Lounge");res.json({room:r,messages:db.prepare("SELECT id,room,sender_name AS senderName,message,created_at AS createdAt FROM community_messages WHERE room=? ORDER BY id DESC LIMIT 80").all(r).reverse()});});
+router.post("/messages",(req,res)=>{const r=String(req.body?.room||"Global Lounge"),s=String(req.body?.senderName||"Trader"),m=String(req.body?.message||"").trim();if(!m)return res.status(400).end();db.prepare("INSERT INTO community_messages(room,sender_name,message)VALUES(?,?,?)").run(r,s,m);res.status(201).json({ok:true});});
+router.delete("/messages",(req,res)=>{const r=String(req.query.room||"");if(r.startsWith("E2EE_"))db.prepare("DELETE FROM community_messages WHERE room=?").run(r);res.json({ok:true});});
 export default router;
