@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { useSovereignLang } from "../utils/sovereignUniversalI18n.js";
+
 
 const CORE_ENGINES = [
   { id: "chatvideo", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
@@ -14,7 +14,7 @@ const CORE_ENGINES = [
 ];
 
 export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSelectHub }) {
-  const { t } = useSovereignLang();
+  
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
 
@@ -56,7 +56,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
           onFocus={() => setOpen(true)}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={e => { if (e.key === "Enter" && results) launch(results); if (e.key === "Escape") setOpen(false); }}
-          placeholder={t("searchPlaceholder") || "Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."}
+          placeholder={"Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."}
           style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5, fontWeight: 500 }}
         />
         {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
