@@ -1,18 +1,91 @@
-import React,{useState,useEffect,useRef} from "react";
-import {useSovereignLang} from "../utils/sovereignUniversalI18n.js";
-export default function SovereignGlobalSearchBar({panel={}}){
- const {t}=useSovereignLang();
- const [query,setQuery]=useState("");const [sections,setSections]=useState([]);const inputRef=useRef(null);
- function scan(){if(typeof document==="undefined")return;const list=Array.from(document.querySelectorAll("section[id], main section")).filter(el=>el.id!=="sovereign-global-search-bar").map((el,i)=>{if(!el.id)el.id="kgt-s-"+i;const h=el.querySelector("strong,h1,h2,h3");return{id:el.id,title:(h?.textContent||el.id).trim().slice(0,80),txt:(el.textContent||"").toLowerCase(),el};});setSections(list);}
- useEffect(()=>{const tm=setTimeout(scan,400);return()=>clearTimeout(tm);},[]);
- const q=query.trim().toLowerCase();const matches=q?sections.filter(s=>s.title.toLowerCase().includes(q)||s.txt.includes(q)).slice(0,12):[];
- return React.createElement("section",{id:"sovereign-global-search-bar",style:{...panel,position:"sticky",top:8,zIndex:90,marginBottom:16,borderRadius:14,border:"1px solid rgba(56,189,248,0.55)",borderTop:"4px solid #38bdf8",background:"rgba(15,23,42,0.97)",display:"grid",gap:8}},
- React.createElement("div",{style:{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}},
- React.createElement("strong",{style:{fontSize:14,color:"#7dd3fc"}}," "+t.searchLabel),
- React.createElement("input",{ref:inputRef,type:"search",value:query,onFocus:scan,onChange:e=>{if(!sections.length)scan();setQuery(e.target.value);},placeholder:t.searchPh,style:{flex:1,minWidth:210,padding:"8px 12px",borderRadius:10,border:"1px solid rgba(56,189,248,0.55)",background:"#0f172a",color:"#f8fafc",fontSize:13,fontWeight:700}}),
- query&&React.createElement("button",{type:"button",onClick:()=>setQuery(""),style:{padding:"7px 11px",borderRadius:9,border:"1px solid rgba(255,255,255,0.2)",background:"rgba(255,255,255,0.08)",color:"#e2e8f0",fontWeight:800,fontSize:12,cursor:"pointer"}}," "+t.clear),
- React.createElement("span",{style:{fontSize:11,fontWeight:800,color:"#94a3b8"}},q?matches.length+" "+t.found:(sections.length||"275+")+" "+t.sections)
- ),
- q&&matches.length>0&&React.createElement("div",{style:{display:"flex",gap:6,flexWrap:"wrap",maxHeight:140,overflowY:"auto"}},matches.map(m=>React.createElement("button",{key:m.id,type:"button",onClick:()=>{m.el.scrollIntoView({behavior:"smooth",block:"center"});m.el.style.outline="3px solid #10b981";setTimeout(()=>{m.el.style.outline="";},2200);},style:{padding:"5px 10px",borderRadius:8,border:"1px solid #8b5cf6",background:"rgba(139,92,246,0.2)",color:"#f8fafc",fontSize:11.5,fontWeight:800,cursor:"pointer"}}," "+m.title)))
- );
+import React, { useMemo, useState } from "react";
+import { useSovereignLang } from "../utils/sovereignUniversalI18n.js";
+
+const CORE_ENGINES = [
+  { id: "chatvideo", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
+  { id: "wallet", title: "Unified Sovereign Wallet (RWF, USD, USDT, BTC & Withdraw)", cat: "Finance & Bank", keys: "wallet balance deposit withdraw rwf usd usdt momo airtel bank transfer" },
+  { id: "trade", title: "Live Spot & Futures Crypto / Gold Trading Terminal", cat: "Trading", keys: "trade buy sell btc eth sol gold paxg chart orderbook futures" },
+  { id: "p2p", title: "Rwanda & East Africa P2P Escrow (MTN MoMo & BK)", cat: "P2P Exchange", keys: "p2p momo airtel bk escrow rwf kes ugx tzs exchange" },
+  { id: "sports", title: "Top 150 World Football Nations & Live Sportsbook", cat: "Sportsbook", keys: "sports football soccer odds premier league laliga apr rayon match bet" },
+  { id: "casino", title: "VIP Casino, Aviator Crash & Provably Fair Games", cat: "Gaming", keys: "casino aviator crash roulette blackjack slots poker spin" },
+  { id: "loans", title: "Instant Crypto & Gold-Backed RWF Loans & Savings Vault", cat: "Credit & Yield", keys: "loan credit borrow savings apy interest vault" },
+  { id: "ai", title: "KGT Sovereign Omni-AI Copilot & Market Analyst", cat: "Artificial Intelligence", keys: "ai assistant copilot ask chatgpt analyst tax roi" },
+  { id: "overview", title: "Global Market Overview & Live FX Benchmark", cat: "Markets", keys: "overview market cap dominance overview prices" }
+];
+
+export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSelectHub }) {
+  const { t } = useSovereignLang();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+
+  const results = useMemo(() => {
+    const query = q.trim().toLowerCase();
+    const all = [
+      ...CORE_ENGINES,
+      ...(Array.isArray(hubs) ? hubs.map((h, i) => ({
+        id: h.tab || "overview",
+        hubId: h.id || i,
+        title: h.title || h.name || "Enterprise Hub",
+        cat: h.category || "Enterprise Module",
+        keys: `${h.title || ""} ${h.name || ""} ${h.category || ""} ${h.desc || ""}`.toLowerCase()
+      })) : [])
+    ];
+    if (!query) return CORE_ENGINES.slice(0, 6);
+    return all.filter(item =>
+      item.title.toLowerCase().includes(query) ||
+      item.cat.toLowerCase().includes(query) ||
+      item.keys.includes(query)
+    ).slice(0, 12);
+  }, [q, hubs]);
+
+  function launch(item) {
+    setOpen(false);
+    setQ("");
+    if (item.hubId && typeof onSelectHub === "function") onSelectHub(item.hubId);
+    if (typeof onSelectTab === "function") onSelectTab(item.id);
+    window.dispatchEvent(new CustomEvent("kgt:navigate", { detail: { tab: item.id, hubId: item.hubId } }));
+    setTimeout(() => window.scrollTo({ top: 320, behavior: "smooth" }), 80);
+  }
+
+  return (
+    <div style={{ position: "relative", margin: "10px 0 14px", zIndex: 40 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 12, background: "#0f172a", border: "1px solid #334155", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }}>
+        <span style={{ fontSize: 11, fontWeight: 900, padding: "3px 8px", borderRadius: 6, background: "#008069", color: "#fff" }}>SEARCH</span>
+        <input
+          value={q}
+          onFocus={() => setOpen(true)}
+          onChange={e => { setQ(e.target.value); setOpen(true); }}
+          onKeyDown={e => { if (e.key === "Enter" && results) launch(results); if (e.key === "Escape") setOpen(false); }}
+          placeholder={t("searchPlaceholder") || "Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."}
+          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5, fontWeight: 500 }}
+        />
+        {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
+        <button type="button" onClick={() => launch({ id: "chatvideo" })} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#00a884", color: "#0b141a", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>Open Messenger</button>
+      </div>
+
+      {open && (
+        <div style={{ position: "absolute", left: 0, right: 0, top: "calc(100% + 6px)", background: "#0f172a", border: "1px solid #00a884", borderRadius: 12, boxShadow: "0 18px 40px rgba(0,0,0,0.65)", overflow: "hidden", maxHeight: 380, overflowY: "auto" }}>
+          <div style={{ padding: "7px 12px", background: "#1e293b", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#94a3b8" }}>
+            <span>{q.trim() ? `Showing ${results.length} instant matches` : "Quick Launch Shortcuts (Click any item to open immediately)"}</span>
+            <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#cbd5e1", fontWeight: 800, cursor: "pointer" }}>Close</button>
+          </div>
+          {results.length === 0 ? (
+            <div style={{ padding: 16, textAlign: "center", fontSize: 12.5, color: "#94a3b8" }}>No direct module found. Try searching: Messenger, Video, Wallet, Trade, Sports, Casino, or AI.</div>
+          ) : results.map((item, idx) => (
+            <div
+              key={`${item.id}-${idx}`}
+              onClick={() => launch(item)}
+              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #1e293b", cursor: "pointer", background: idx === 0 ? "rgba(0,168,132,0.12)" : "transparent" }}
+            >
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 800, color: "#f8fafc" }}>{item.title}</div>
+                <div style={{ fontSize: 11, color: "#38bdf8", marginTop: 2 }}>{item.cat}</div>
+              </div>
+              <span style={{ padding: "4px 10px", borderRadius: 999, background: "#00a884", color: "#0b141a", fontWeight: 900, fontSize: 11 }}>Open</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }

@@ -311,6 +311,7 @@ export default function App() {
  const [watchOnly, setWatchOnly] = useState(false);
  const [dark, setDark] = useState(true);
  const [activeTab, setActiveTab] = useState("market");
+  useEffect(() => { const fn = e => { if (e.detail?.tab) setActiveTab(e.detail.tab); }; window.addEventListener("kgt:navigate", fn); return () => window.removeEventListener("kgt:navigate", fn); }, []);
 
  const [selectedCoinId, setSelectedCoinId] = useState("bitcoin");
  const [chartRange, setChartRange] = useState("30D");
