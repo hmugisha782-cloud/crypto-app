@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { Component, useMemo, useState } from "react";
 import LiveChatAndVideo from "./LiveChatAndVideo.jsx";
 import SovereignMasterWalletBar from "./SovereignMasterWalletBar.jsx";
 import SovereignP2pOrderbookHub from "./SovereignP2pOrderbookHub.jsx";
@@ -11,6 +11,19 @@ import SovereignQrPaymentHub from "./SovereignQrPaymentHub.jsx";
 import GovTechIremboCityHub from "./GovTechIremboCityHub.jsx";
 import SovereignOmniAiSuperHub from "./SovereignOmniAiSuperHub.jsx";
 
+class StudioGuard extends Component {
+  constructor(p) { super(p); this.state = { err: "" }; }
+  static getDerivedStateFromError(e) { return { err: String(e?.message || "Module busy") }; }
+  render() {
+    if (this.state.err) return <div style={{ padding: 16, color: "#fca5a5", fontSize: 13 }}>Reloading module view ({this.state.err})...</div>;
+    return this.props.children;
+  }
+}
+
+const DEF_THEME = { bg: "#0b141a", card: "#111b21", text: "#e9edef", sub: "#8696a0", border: "#222e35", accent: "#00a884" };
+const DEF_PANEL = { background: "#111b21", border: "1px solid #222e35", borderRadius: 12, padding: 14, color: "#e9edef" };
+const DEF_PRICES = { bitcoin: { usd: 65000, usd_24h_change: 1.5 }, ethereum: { usd: 1850, usd_24h_change: -0.5 }, solana: { usd: 75, usd_24h_change: 2.1 }, tether: { usd: 1, usd_24h_change: 0 } };
+const DEF_FX = { RWF: 1480, USD: 1, KES: 129, UGX: 3680, TZS: 2650, EUR: 0.92, GBP: 0.79 };
 const CORE_ENGINES = [
   { id: "chatvideo", short: "Messenger", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
   { id: "wallet", short: "Wallet", title: "Unified Sovereign Wallet (RWF, USD, USDT, BTC & Withdraw)", cat: "Finance & Bank", keys: "wallet balance deposit withdraw rwf usd usdt momo airtel bank transfer" },
@@ -28,8 +41,12 @@ const CORE_ENGINES = [
 export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSelectHub }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [activeStudio, setActiveStudio] = useState("");
-
+  const [activeStudio, setActiveStudio] = useState("chatvideo");
+  const [wallet, setWallet] = useState(() => {
+    try { return JSON.parse(localStorage.getItem("kgt_wallet_v1") || "") || { RWF: 250000, USD: 500, USDT: 500, BTC: 0.01 }; }
+    catch { return { RWF: 250000, USD: 500, USDT: 500, BTC: 0.01 }; }
+  });
+  const sharedProps = { theme: DEF_THEME, panel: DEF_PANEL, wallet, setWallet, prices: DEF_PRICES, fxRates: DEF_FX, currency: "RWF" };
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
     const all = [
@@ -43,11 +60,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
       })) : [])
     ];
     if (!query) return CORE_ENGINES;
-    return all.filter(item =>
-      item.title.toLowerCase().includes(query) ||
-      item.cat.toLowerCase().includes(query) ||
-      item.keys.includes(query)
-    ).slice(0, 14);
+    return all.filter(item => item.title.toLowerCase().includes(query) || item.cat.toLowerCase().includes(query) || item.keys.includes(query)).slice(0, 14);
   }, [q, hubs]);
 
   function launch(item) {
@@ -59,40 +72,37 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
   }
 
   return (
-    <div style={{ position: "relative", margin: "10px 0 14px", zIndex: 50 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 12px", borderRadius: 12, background: "#0f172a", border: "1px solid #334155", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }}>
-        <span style={{ fontSize: 11, fontWeight: 900, padding: "3px 8px", borderRadius: 6, background: "#008069", color: "#fff" }}>SEARCH</span>
+    <div style={{ position: "relative", margin: "10px 0 16px", zIndex: 50 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "9px 12px", borderRadius: 12, background: "#0f172a", border: "1px solid #334155", boxShadow: "0 8px 24px rgba(0,0,0,0.35)" }}>
+        <span style={{ fontSize: 11, fontWeight: 900, padding: "4px 8px", borderRadius: 6, background: "#008069", color: "#fff", flexShrink: 0 }}>SEARCH</span>
         <input
           value={q}
           onFocus={() => setOpen(true)}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={e => { if (e.key === "Enter" && results) launch(results); if (e.key === "Escape") setOpen(false); }}
-          placeholder="Search anything (Messenger, Wallet, P2P, Charts, Sports, Loans, Gatsibo, Minerals, QR, AI)..."
-          style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5, fontWeight: 500 }}
+          placeholder="Search Messenger, Wallet, P2P, Charts, Sports, Loans, Gatsibo, Minerals, QR, AI..."
+          style={{ flex: 1, minWidth: 0, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5 }}
         />
-        {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
-        {activeStudio && (
-          <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#ef4444", color: "#fff", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>
-            Close Panel
-          </button>
-        )}
+        {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "4px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
+        {activeStudio && <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#ef4444", color: "#fff", fontWeight: 900, fontSize: 11, cursor: "pointer", flexShrink: 0 }}>Hide</button>}
       </div>
 
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(118px, 1fr))", gap: 6, marginTop: 8 }}>
         {CORE_ENGINES.map(c => (
           <button
             key={c.id}
             type="button"
             onClick={() => setActiveStudio(prev => (prev === c.id ? "" : c.id))}
             style={{
-              padding: "5px 10px",
-              borderRadius: 999,
+              padding: "8px 10px",
+              borderRadius: 10,
               border: activeStudio === c.id ? "1px solid #00a884" : "1px solid #334155",
               background: activeStudio === c.id ? "#00a884" : "#1e293b",
-              color: activeStudio === c.id ? "#0b141a" : "#e2e8f0",
+              color: activeStudio === c.id ? "#0b141a" : "#f1f5f9",
               fontWeight: 800,
-              fontSize: 11.5,
-              cursor: "pointer"
+              fontSize: 12,
+              cursor: "pointer",
+              textAlign: "center"
             }}
           >
             {c.short}
@@ -101,17 +111,13 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
       </div>
 
       {open && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: 48, background: "#0f172a", border: "1px solid #00a884", borderRadius: 12, boxShadow: "0 18px 40px rgba(0,0,0,0.65)", overflow: "hidden", maxHeight: 380, overflowY: "auto", zIndex: 60 }}>
-          <div style={{ padding: "7px 12px", background: "#1e293b", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#94a3b8" }}>
-            <span>{q.trim() ? `Showing ${results.length} instant matches` : "All Core Studios (Click any item to open immediately)"}</span>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 48, background: "#0f172a", border: "1px solid #00a884", borderRadius: 12, boxShadow: "0 18px 40px rgba(0,0,0,0.7)", overflow: "hidden", maxHeight: 360, overflowY: "auto", zIndex: 60 }}>
+          <div style={{ padding: "8px 12px", background: "#1e293b", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11.5, color: "#94a3b8" }}>
+            <span>{q.trim() ? `Matches (${results.length})` : "Tap any studio below to open immediately"}</span>
             <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#cbd5e1", fontWeight: 800, cursor: "pointer" }}>Close</button>
           </div>
           {results.map((item, idx) => (
-            <div
-              key={`${item.id}-${idx}`}
-              onClick={() => launch(item)}
-              style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "10px 14px", borderBottom: "1px solid #1e293b", cursor: "pointer", background: idx === 0 ? "rgba(0,168,132,0.12)" : "transparent" }}
-            >
+            <div key={`${item.id}-${idx}`} onClick={() => launch(item)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "11px 14px", borderBottom: "1px solid #1e293b", cursor: "pointer", background: idx === 0 ? "rgba(0,168,132,0.12)" : "transparent" }}>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 800, color: "#f8fafc" }}>{item.title}</div>
                 <div style={{ fontSize: 11, color: "#38bdf8", marginTop: 2 }}>{item.cat}</div>
@@ -123,22 +129,24 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
       )}
 
       {activeStudio && (
-        <div style={{ marginTop: 12, borderRadius: 14, border: "1px solid #00a884", background: "#0b141a", padding: 10 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 8px 10px", borderBottom: "1px solid #1e293b", marginBottom: 10 }}>
+        <div key={activeStudio} style={{ marginTop: 12, borderRadius: 14, border: "1px solid #00a884", background: "#0b141a", padding: 10, overflowX: "auto" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 6px 10px", borderBottom: "1px solid #1e293b", marginBottom: 10 }}>
             <strong style={{ color: "#00a884", fontSize: 13 }}>{CORE_ENGINES.find(x => x.id === activeStudio)?.title || "Active Studio"}</strong>
-            <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "4px 10px", borderRadius: 7, border: "none", background: "#ef4444", color: "#fff", fontWeight: 800, fontSize: 11, cursor: "pointer" }}>Close</button>
+            <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "5px 10px", borderRadius: 7, border: "none", background: "#ef4444", color: "#fff", fontWeight: 800, fontSize: 11, cursor: "pointer" }}>Close</button>
           </div>
-          {activeStudio === "chatvideo" && <LiveChatAndVideo activeTab="chatvideo" />}
-          {activeStudio === "wallet" && <SovereignMasterWalletBar />}
-          {activeStudio === "p2p" && <SovereignP2pOrderbookHub />}
-          {activeStudio === "trade" && <SovereignLiveChartsHub />}
-          {activeStudio === "sports" && <InteractiveSportsAndGamesHub />}
-          {activeStudio === "loans" && <SovereignCollateralLoanDesk />}
-          {activeStudio === "gatsibo" && <SovereignGatsiboAgroVault />}
-          {activeStudio === "minerals" && <SovereignMineralsAndMiningHub />}
-          {activeStudio === "qrpay" && <SovereignQrPaymentHub />}
-          {activeStudio === "irembo" && <GovTechIremboCityHub />}
-          {activeStudio === "ai" && <SovereignOmniAiSuperHub />}
+          <StudioGuard>
+            {activeStudio === "chatvideo" && <LiveChatAndVideo activeTab="chatvideo" />}
+            {activeStudio === "wallet" && <SovereignMasterWalletBar {...sharedProps} />}
+            {activeStudio === "p2p" && <SovereignP2pOrderbookHub {...sharedProps} />}
+            {activeStudio === "trade" && <SovereignLiveChartsHub {...sharedProps} />}
+            {activeStudio === "sports" && <InteractiveSportsAndGamesHub {...sharedProps} />}
+            {activeStudio === "loans" && <SovereignCollateralLoanDesk {...sharedProps} />}
+            {activeStudio === "gatsibo" && <SovereignGatsiboAgroVault {...sharedProps} />}
+            {activeStudio === "minerals" && <SovereignMineralsAndMiningHub {...sharedProps} />}
+            {activeStudio === "qrpay" && <SovereignQrPaymentHub {...sharedProps} />}
+            {activeStudio === "irembo" && <GovTechIremboCityHub {...sharedProps} />}
+            {activeStudio === "ai" && <SovereignOmniAiSuperHub {...sharedProps} />}
+          </StudioGuard>
         </div>
       )}
     </div>
