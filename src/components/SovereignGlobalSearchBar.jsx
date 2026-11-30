@@ -1,22 +1,34 @@
 import React, { useMemo, useState } from "react";
 import LiveChatAndVideo from "./LiveChatAndVideo.jsx";
+import SovereignMasterWalletBar from "./SovereignMasterWalletBar.jsx";
+import SovereignP2pOrderbookHub from "./SovereignP2pOrderbookHub.jsx";
+import SovereignLiveChartsHub from "./SovereignLiveChartsHub.jsx";
+import InteractiveSportsAndGamesHub from "./InteractiveSportsAndGamesHub.jsx";
+import SovereignCollateralLoanDesk from "./SovereignCollateralLoanDesk.jsx";
+import SovereignGatsiboAgroVault from "./SovereignGatsiboAgroVault.jsx";
+import SovereignMineralsAndMiningHub from "./SovereignMineralsAndMiningHub.jsx";
+import SovereignQrPaymentHub from "./SovereignQrPaymentHub.jsx";
+import GovTechIremboCityHub from "./GovTechIremboCityHub.jsx";
+import SovereignOmniAiSuperHub from "./SovereignOmniAiSuperHub.jsx";
 
 const CORE_ENGINES = [
-  { id: "chatvideo", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
-  { id: "wallet", title: "Unified Sovereign Wallet (RWF, USD, USDT, BTC & Withdraw)", cat: "Finance & Bank", keys: "wallet balance deposit withdraw rwf usd usdt momo airtel bank transfer" },
-  { id: "trade", title: "Live Spot & Futures Crypto / Gold Trading Terminal", cat: "Trading", keys: "trade buy sell btc eth sol gold paxg chart orderbook futures" },
-  { id: "p2p", title: "Rwanda & East Africa P2P Escrow (MTN MoMo & BK)", cat: "P2P Exchange", keys: "p2p momo airtel bk escrow rwf kes ugx tzs exchange" },
-  { id: "sports", title: "Top 150 World Football Nations & Live Sportsbook", cat: "Sportsbook", keys: "sports football soccer odds premier league laliga apr rayon match bet" },
-  { id: "casino", title: "VIP Casino, Aviator Crash & Provably Fair Games", cat: "Gaming", keys: "casino aviator crash roulette blackjack slots poker spin" },
-  { id: "loans", title: "Instant Crypto & Gold-Backed RWF Loans & Savings Vault", cat: "Credit & Yield", keys: "loan credit borrow savings apy interest vault" },
-  { id: "ai", title: "KGT Sovereign Omni-AI Copilot & Market Analyst", cat: "Artificial Intelligence", keys: "ai assistant copilot ask chatgpt analyst tax roi" },
-  { id: "overview", title: "Global Market Overview & Live FX Benchmark", cat: "Markets", keys: "overview market cap dominance overview prices" }
+  { id: "chatvideo", short: "Messenger", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
+  { id: "wallet", short: "Wallet", title: "Unified Sovereign Wallet (RWF, USD, USDT, BTC & Withdraw)", cat: "Finance & Bank", keys: "wallet balance deposit withdraw rwf usd usdt momo airtel bank transfer" },
+  { id: "p2p", short: "P2P MoMo", title: "Rwanda & East Africa P2P Escrow (MTN MoMo & BK)", cat: "P2P Exchange", keys: "p2p momo airtel bk escrow rwf kes ugx tzs exchange" },
+  { id: "trade", short: "Live Charts", title: "Live Spot & Futures Crypto / Gold Trading Charts", cat: "Trading & Charts", keys: "trade charts buy sell btc eth sol gold paxg orderbook futures" },
+  { id: "sports", short: "Sports & Casino", title: "Top 150 World Football Nations & VIP Casino Arena", cat: "Sportsbook & Gaming", keys: "sports football soccer casino aviator odds premier league laliga apr rayon match" },
+  { id: "loans", short: "Loans", title: "Instant Crypto & Gold-Backed RWF Loans & Collateral", cat: "Credit & Loans", keys: "loan credit borrow collateral rwf usdt interest" },
+  { id: "gatsibo", short: "Gatsibo Agro", title: "Gatsibo Agro-Commodity & Livestock Investment Vault", cat: "Rwanda Agriculture", keys: "gatsibo agro agriculture coffee maize livestock rwanda" },
+  { id: "minerals", short: "3Ts Minerals", title: "Rwanda 3Ts Cassiterite, Coltan & 999.9 Gold Hub", cat: "Mining & Gold", keys: "minerals mining gold coltan cassiterite rutongo rwanda" },
+  { id: "qrpay", short: "QR Pay", title: "QR SoftPOS Scan-to-Pay & Instant Merchant Invoice", cat: "Payments", keys: "qr scan pay merchant pos invoice" },
+  { id: "irembo", short: "Irembo GovTech", title: "GovTech Irembo, RRA EBM Tax & Smart City Services", cat: "Public Services", keys: "irembo govtech rra tax ebm passport nida" },
+  { id: "ai", short: "Omni-AI", title: "KGT Sovereign Omni-AI Copilot & Market Analyst", cat: "Artificial Intelligence", keys: "ai assistant copilot ask analyst tax roi" }
 ];
 
 export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSelectHub }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
-  const [messengerOpen, setMessengerOpen] = useState(false);
+  const [activeStudio, setActiveStudio] = useState("");
 
   const results = useMemo(() => {
     const query = q.trim().toLowerCase();
@@ -30,27 +42,20 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
         keys: `${h.title || ""} ${h.name || ""} ${h.category || ""} ${h.desc || ""}`.toLowerCase()
       })) : [])
     ];
-    if (!query) return CORE_ENGINES.slice(0, 7);
+    if (!query) return CORE_ENGINES;
     return all.filter(item =>
       item.title.toLowerCase().includes(query) ||
       item.cat.toLowerCase().includes(query) ||
       item.keys.includes(query)
-    ).slice(0, 12);
+    ).slice(0, 14);
   }, [q, hubs]);
 
   function launch(item) {
     setOpen(false);
     setQ("");
-    if (item.id === "chatvideo") {
-      setMessengerOpen(true);
-      return;
-    }
-    setMessengerOpen(false);
+    setActiveStudio(item.id);
     if (item.hubId && typeof onSelectHub === "function") onSelectHub(item.hubId);
     if (typeof onSelectTab === "function") onSelectTab(item.id);
-    window.dispatchEvent(new CustomEvent("kgt:navigate", { detail: { tab: item.id, hubId: item.hubId } }));
-    const target = document.querySelector(`[data-tab="${item.id}"], #${item.id}, main`);
-    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -62,19 +67,43 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
           onFocus={() => setOpen(true)}
           onChange={e => { setQ(e.target.value); setOpen(true); }}
           onKeyDown={e => { if (e.key === "Enter" && results) launch(results); if (e.key === "Escape") setOpen(false); }}
-          placeholder="Search Messenger, Video Call, Wallet, RWF, Trade, Sports, AI..."
+          placeholder="Search anything (Messenger, Wallet, P2P, Charts, Sports, Loans, Gatsibo, Minerals, QR, AI)..."
           style={{ flex: 1, background: "transparent", border: "none", outline: "none", color: "#f8fafc", fontSize: 13.5, fontWeight: 500 }}
         />
         {q && <button type="button" onClick={() => setQ("")} style={{ background: "#1e293b", border: "none", color: "#94a3b8", borderRadius: 6, padding: "3px 8px", fontSize: 11, cursor: "pointer" }}>Clear</button>}
-        <button type="button" onClick={() => setMessengerOpen(v => !v)} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: messengerOpen ? "#ef4444" : "#00a884", color: messengerOpen ? "#fff" : "#0b141a", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>
-          {messengerOpen ? "Close Messenger" : "Open Messenger"}
-        </button>
+        {activeStudio && (
+          <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "5px 10px", borderRadius: 8, border: "none", background: "#ef4444", color: "#fff", fontWeight: 900, fontSize: 11.5, cursor: "pointer" }}>
+            Close Panel
+          </button>
+        )}
+      </div>
+
+      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+        {CORE_ENGINES.map(c => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setActiveStudio(prev => (prev === c.id ? "" : c.id))}
+            style={{
+              padding: "5px 10px",
+              borderRadius: 999,
+              border: activeStudio === c.id ? "1px solid #00a884" : "1px solid #334155",
+              background: activeStudio === c.id ? "#00a884" : "#1e293b",
+              color: activeStudio === c.id ? "#0b141a" : "#e2e8f0",
+              fontWeight: 800,
+              fontSize: 11.5,
+              cursor: "pointer"
+            }}
+          >
+            {c.short}
+          </button>
+        ))}
       </div>
 
       {open && (
-        <div style={{ position: "absolute", left: 0, right: 0, top: "calc(100% + 6px)", background: "#0f172a", border: "1px solid #00a884", borderRadius: 12, boxShadow: "0 18px 40px rgba(0,0,0,0.65)", overflow: "hidden", maxHeight: 380, overflowY: "auto" }}>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 48, background: "#0f172a", border: "1px solid #00a884", borderRadius: 12, boxShadow: "0 18px 40px rgba(0,0,0,0.65)", overflow: "hidden", maxHeight: 380, overflowY: "auto", zIndex: 60 }}>
           <div style={{ padding: "7px 12px", background: "#1e293b", display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11, color: "#94a3b8" }}>
-            <span>{q.trim() ? `Showing ${results.length} instant matches` : "Quick Launch Shortcuts (Click any item to open immediately)"}</span>
+            <span>{q.trim() ? `Showing ${results.length} instant matches` : "All Core Studios (Click any item to open immediately)"}</span>
             <button type="button" onClick={() => setOpen(false)} style={{ background: "none", border: "none", color: "#cbd5e1", fontWeight: 800, cursor: "pointer" }}>Close</button>
           </div>
           {results.map((item, idx) => (
@@ -93,9 +122,23 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
         </div>
       )}
 
-      {messengerOpen && (
-        <div style={{ marginTop: 12 }}>
-          <LiveChatAndVideo activeTab="chatvideo" />
+      {activeStudio && (
+        <div style={{ marginTop: 12, borderRadius: 14, border: "1px solid #00a884", background: "#0b141a", padding: 10 }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 8px 10px", borderBottom: "1px solid #1e293b", marginBottom: 10 }}>
+            <strong style={{ color: "#00a884", fontSize: 13 }}>{CORE_ENGINES.find(x => x.id === activeStudio)?.title || "Active Studio"}</strong>
+            <button type="button" onClick={() => setActiveStudio("")} style={{ padding: "4px 10px", borderRadius: 7, border: "none", background: "#ef4444", color: "#fff", fontWeight: 800, fontSize: 11, cursor: "pointer" }}>Close</button>
+          </div>
+          {activeStudio === "chatvideo" && <LiveChatAndVideo activeTab="chatvideo" />}
+          {activeStudio === "wallet" && <SovereignMasterWalletBar />}
+          {activeStudio === "p2p" && <SovereignP2pOrderbookHub />}
+          {activeStudio === "trade" && <SovereignLiveChartsHub />}
+          {activeStudio === "sports" && <InteractiveSportsAndGamesHub />}
+          {activeStudio === "loans" && <SovereignCollateralLoanDesk />}
+          {activeStudio === "gatsibo" && <SovereignGatsiboAgroVault />}
+          {activeStudio === "minerals" && <SovereignMineralsAndMiningHub />}
+          {activeStudio === "qrpay" && <SovereignQrPaymentHub />}
+          {activeStudio === "irembo" && <GovTechIremboCityHub />}
+          {activeStudio === "ai" && <SovereignOmniAiSuperHub />}
         </div>
       )}
     </div>
