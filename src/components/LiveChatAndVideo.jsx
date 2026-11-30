@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { getAuthUser } from "../utils/sovereignAuthStore.js";
 import { getPairRoomId, encryptPrivateMsg, decryptPrivateMsg } from "../utils/sovereignE2eeCrypto.js";
 
-const ICE = { iceServers: [{ urls: "stun:://google.com" }, { urls: "stun:://google.com" }] };
+const ICE = { iceServers: [{ urls: "stun:://google.com" }, { urls: "stun:://google.com" }, { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" }, { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" }] };
 
 export default function LiveChatAndVideo({ activeTab }) {
   const me = getAuthUser() || { email: "guest@kgt.rw", name: "Member" };
