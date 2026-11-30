@@ -17,7 +17,7 @@ export default function LiveChatAndVideo({ activeTab }) {
   const [grpName, setGrpName] = useState("");
   const [statuses, setStatuses] = useState([]);
   const [statusTxt, setStatusTxt] = useState("");
-  const [peer, setPeer] = useState(null);
+  const [peer, setPeer] = useState({ email: "kgt_global_lobby", name: "KGT Global Members Lobby", isGroup: true });
   const [peerTyping, setPeerTyping] = useState(false);
   const [pin, setPin] = useState("");
   const [showPin, setShowPin] = useState(false);
