@@ -1328,14 +1328,21 @@ export default function App() {
 
  {/* FOOTER */}
  <ExecutiveToolsPro portfolioValue={portfolioValue} rates={rates} theme={theme} panel={panel} />
- <MasterTelemetryHub250 rates={rates} theme={theme} panel={panel} />
+ 
  <AcademyAndShortcuts setActiveTab={setActiveTab} theme={theme} panel={panel} />
  <UnifiedNextGenArena rates={rates} theme={theme} panel={panel} />
  <WealthAndMacroSuperHub rates={rates} theme={theme} panel={panel} />
  <EacFintechSuperHub rates={rates} theme={theme} panel={panel} />
  <UnifiedWorkspaceHub coins={coins} rates={rates} theme={theme} panel={panel} />
+ <section id="kgt-all-cards-center" style={{ ...panel, marginTop: 22, marginBottom: 24, border: "1px solid rgba(16,185,129,0.5)", boxShadow: "0 0 24px rgba(16,185,129,0.14)" }}>
+ <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 8, paddingBottom: 10, marginBottom: 12, borderBottom: "1px solid rgba(16,185,129,0.28)" }}>
+ <strong style={{ fontSize: 16, color: "#10b981" }}>Unified Live Market & Telemetry Cards Center (All Cards Together)</strong>
+ <span style={{ fontSize: 11.5, color: "#94a3b8" }}>1-Second Real-Time Green & Red Market Pulse</span>
+ </div>
+ <MasterTelemetryHub250 rates={rates} theme={theme} panel={panel} />
  <EnterpriseScale25k theme={theme} panel={panel} />
  <MarketCards50 theme={theme} panel={panel} />
+ </section>
  <Footer theme={theme} />
  </div>
  <FloatingCommandDock theme={theme} />

@@ -26,6 +26,7 @@ const DEF_PRICES = { bitcoin: { usd: 65000, usd_24h_change: 1.5 }, ethereum: { u
 const DEF_FX = { RWF: 1480, USD: 1, KES: 129, UGX: 3680, TZS: 2650, EUR: 0.92, GBP: 0.79 };
 const CORE_ENGINES = [
   { id: "chatvideo", short: "Messenger", title: "KGT Messenger (Encrypted Chat, Groups & HD Video Call)", cat: "Messenger & Video", keys: "messenger chat video call voice note status group pay message friend online" },
+  { id: "allcards", short: "All Cards", title: "Unified All-In-One Live Market & Telemetry Cards Center", cat: "Live Cards", keys: "cards market telemetry green red live" },
   { id: "wallet", short: "Wallet", title: "Unified Sovereign Wallet (RWF, USD, USDT, BTC & Withdraw)", cat: "Finance & Bank", keys: "wallet balance deposit withdraw rwf usd usdt momo airtel bank transfer" },
   { id: "p2p", short: "P2P MoMo", title: "Rwanda & East Africa P2P Escrow (MTN MoMo & BK)", cat: "P2P Exchange", keys: "p2p momo airtel bk escrow rwf kes ugx tzs exchange" },
   { id: "trade", short: "Live Charts", title: "Live Spot & Futures Crypto / Gold Trading Charts", cat: "Trading & Charts", keys: "trade charts buy sell btc eth sol gold paxg orderbook futures" },
@@ -66,6 +67,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
   function launch(item) {
     setOpen(false);
     setQ("");
+    if (item.id === "allcards") { const el = document.getElementById("kgt-all-cards-center"); if (el) el.scrollIntoView({ behavior: "smooth" }); return; }
     setActiveStudio(item.id);
     if (item.hubId && typeof onSelectHub === "function") onSelectHub(item.hubId);
     if (typeof onSelectTab === "function") onSelectTab(item.id);
@@ -92,7 +94,7 @@ export default function SovereignGlobalSearchBar({ hubs = [], onSelectTab, onSel
           <button
             key={c.id}
             type="button"
-            onClick={() => setActiveStudio(prev => (prev === c.id ? "" : c.id))}
+            onClick={() => { if (c.id === "allcards") { const el = document.getElementById("kgt-all-cards-center"); if (el) el.scrollIntoView({ behavior: "smooth" }); return; } setActiveStudio(prev => (prev === c.id ? "" : c.id)); }}
             style={{
               padding: "8px 10px",
               borderRadius: 10,
