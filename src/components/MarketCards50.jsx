@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 const CARDS_50 = [
  { id: 1, cat: "Layer-1", icon: "₿", title: "Bitcoin Network Hashrate", value: "742.5 EH/s", delta: "+3.4%", pos: true, sub: "All-time security strength" },
@@ -3304,6 +3304,8 @@ export default function MarketCards50({ theme, panel }) {
  const [cardSearch, setCardSearch] = useState("");
  const [viewMode, setViewMode] = useState("grid");
  const [page, setPage] = useState(1);
+ const [tick, setTick] = useState(0);
+ useEffect(() => { const t = setInterval(() => setTick(v => v + 1), 2600); return () => clearInterval(t); }, []);
  const pageSize = 24;
 
  const categories = [
@@ -3361,19 +3363,33 @@ export default function MarketCards50({ theme, panel }) {
  </div>
  {viewMode === "grid" ? (
  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: 12 }}>
- {pagedCards.map((card) => (
- <div key={card.id} style={{ ...panel, padding: 15, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8 }}>
+ {pagedCards.map((card) => {
+ const liveShift = ((card.id * 7 + tick * 3) % 9) - 3;
+ const isUp = tick === 0 ? card.pos : liveShift >= 0;
+ const col = isUp ? "#10b981" : "#ef4444";
+ const bgGlow = isUp ? "linear-gradient(145deg, rgba(16,185,129,0.16), rgba(6,78,59,0.12))" : "linear-gradient(145deg, rgba(239,68,68,0.16), rgba(127,29,29,0.12))";
+ const bdr = isUp ? "1px solid rgba(16,185,129,0.55)" : "1px solid rgba(239,68,68,0.55)";
+ const shd = isUp ? "0 0 18px rgba(16,185,129,0.2)" : "0 0 18px rgba(239,68,68,0.2)";
+ const liveDelta = tick === 0 ? card.delta : (isUp ? "+" : "-") + (Math.abs(liveShift) * 0.42 + 0.15).toFixed(2) + "%";
+ return (
+ <div key={card.id} style={{ ...panel, background: bgGlow, border: bdr, boxShadow: shd, padding: 15, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 8, transition: "all 0.35s ease" }}>
  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
- <span style={{ fontSize: 11, fontWeight: 700, color: theme.muted, textTransform: "uppercase" }}>{card.icon} {card.cat}</span>
- <span style={{ fontSize: 11, fontWeight: 700, padding: "2px 8px", borderRadius: 6, background: card.pos ? "rgba(16, 185, 129, 0.15)" : "rgba(239, 68, 68, 0.15)", color: card.pos ? "#10b981" : "#ef4444" }}>{card.delta}</span>
+ <span style={{ fontSize: 11, fontWeight: 800, color: col, textTransform: "uppercase" }}>{card.icon} {card.cat}</span>
+ <span style={{ fontSize: 11, fontWeight: 900, padding: "2px 8px", borderRadius: 999, background: isUp ? "rgba(16,185,129,0.22)" : "rgba(239,68,68,0.22)", color: col }}>{isUp ? "UP " : "DN "}{liveDelta}</span>
  </div>
  <div>
  <div style={{ fontSize: 12, color: theme.muted, marginBottom: 4 }}>{card.title}</div>
- <div style={{ fontSize: 18, fontWeight: 800 }}>{card.value}</div>
+ <div style={{ fontSize: 18, fontWeight: 900, color: isUp ? "#34d399" : "#f87171" }}>{card.value}</div>
  </div>
- <div style={{ fontSize: 11, color: theme.muted, borderTop: `1px solid ${theme.border}`, paddingTop: 6 }}>{card.sub}</div>
- </div>
+ <div style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 18 }}>
+ {[38, 62, 48, 75, 55, 88, isUp ? 98 : 26].map((h, idx) => (
+ <span key={idx} style={{ flex: 1, height: h + "%", borderRadius: 2, background: col, opacity: idx === 6 ? 1 : 0.45 }} />
  ))}
+ </div>
+ <div style={{ fontSize: 11, color: theme.muted, borderTop: `1px solid ${isUp ? "rgba(16,185,129,0.25)" : "rgba(239,68,68,0.25)"}`, paddingTop: 6 }}>{card.sub}</div>
+ </div>
+ );
+ })}
  </div>
  ) : (
  <div style={{ ...panel, padding: 0, overflowX: "auto" }}>
