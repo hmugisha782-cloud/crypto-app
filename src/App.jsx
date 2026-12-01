@@ -1187,29 +1187,7 @@ export default function App() {
  fmt={fmt}
  />
 
- {/* MARKET */}
- {activeTab === "market" && (
- <Market
- coins={coins}
- filteredCoins={filteredCoins}
- sortedMovers={sortedMovers}
- theme={theme}
- panel={panel}
- button={button}
- field={field}
- search={search}
- setSearch={setSearch}
- sortBy={sortBy}
- setSortBy={setSortBy}
- watchOnly={watchOnly}
- setWatchOnly={setWatchOnly}
- watchlist={watchlist}
- setWatchlist={setWatchlist}
- setSelectedCoinId={setSelectedCoinId}
- setActiveTab={setActiveTab}
- fmt={fmt}
- />
- )}
+ 
 
  {/* TOP GAINERS AND LOSERS */}
  <TrendingCoins
@@ -1341,6 +1319,48 @@ export default function App() {
  </div>
  <MasterTelemetryHub250 rates={rates} theme={theme} panel={panel} />
  <EnterpriseScale25k theme={theme} panel={panel} />
+ {/* MARKET */}
+ {activeTab === "market" && (
+ <Market
+ coins={coins}
+ filteredCoins={filteredCoins}
+ sortedMovers={sortedMovers}
+ theme={theme}
+ panel={panel}
+ button={button}
+ field={field}
+ search={search}
+ setSearch={setSearch}
+ sortBy={sortBy}
+ setSortBy={setSortBy}
+ watchOnly={watchOnly}
+ setWatchOnly={setWatchOnly}
+ watchlist={watchlist}
+ setWatchlist={setWatchlist}
+ setSelectedCoinId={setSelectedCoinId}
+ setActiveTab={setActiveTab}
+ fmt={fmt}
+ />
+ )},<Market
+ coins={coins}
+ filteredCoins={filteredCoins}
+ sortedMovers={sortedMovers}
+ theme={theme}
+ panel={panel}
+ button={button}
+ field={field}
+ search={search}
+ setSearch={setSearch}
+ sortBy={sortBy}
+ setSortBy={setSortBy}
+ watchOnly={watchOnly}
+ setWatchOnly={setWatchOnly}
+ watchlist={watchlist}
+ setWatchlist={setWatchlist}
+ setSelectedCoinId={setSelectedCoinId}
+ setActiveTab={setActiveTab}
+ fmt={fmt}
+ />
  <MarketCards50 theme={theme} panel={panel} />
  </section>
  <Footer theme={theme} />
